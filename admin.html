@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Balans Plus</title>
+  <style>
+    :root {
+      --primary: #ED2024;
+      --grad-start: #FF0000;
+      --grad-mid: #FF006B;
+      --grad-end: #FF6A00;
+      --brand-gradient: linear-gradient(90deg, var(--grad-start) 0%, var(--grad-mid) 50%, var(--grad-end) 100%);
+      --text-main: #1A1414;
+      --dark-block: #2A2F36;
+      --bg-main: #FFFFFF;
+      --bg-soft: #FAFAFA;
+      --bg-muted: #F4F4F4;
+      --border: #CDCDCD;
+      --text-secondary: #919191;
+      --text-muted: #666666;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --shadow-soft: 0 8px 24px rgba(26, 20, 20, 0.06);
+      --transition: 0.2s ease;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      flex-shrink: 0;
+      background-color: var(--dark-block);
+      color: var(--bg-main);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 28px;
+    }
+
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--brand-gradient);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--bg-main);
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .logo-accent {
+      color: var(--primary);
+    }
+
+    .side-nav {
+      display: grid;
+      gap: 8px;
+      list-style: none;
+    }
+
+    .side-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.93rem;
+      font-weight: 500;
+      color: #E2E4E8;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .side-link:hover,
+    .side-link.active {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: var(--bg-main);
+    }
+
+    .side-link.active {
+      border-left: 3px solid var(--primary);
+    }
+
+    .side-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 16px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .side-footer a {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--bg-main);
+      font-weight: 600;
+    }
+
+    .side-footer a:hover {
+      color: var(--primary);
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* Topbar */
+    .topbar {
+      background-color: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .topbar-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .control-input,
+    .control-select {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    .control-input {
+      min-width: 220px;
+      flex: 0 1 280px;
+    }
+
+    .control-input:focus,
+    .control-select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background-color: var(--bg-main);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background-color var(--transition), transform var(--transition);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--bg-main);
+    }
+
+    .btn-primary:hover {
+      background: #d81b1f;
+    }
+
+    .btn-danger {
+      background: #fff0f0;
+      color: var(--primary);
+      border: 1px solid #f5c2c2;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+    }
+
+    .btn-danger:hover {
+      background: var(--primary);
+      color: var(--bg-main);
+      border-color: var(--primary);
+    }
+
+    /* Stats Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stat-card {
+      background-color: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .stat-card.accent .stat-value {
+      color: var(--primary);
+    }
+
+    /* Table Card */
+    .table-card {
+      background-color: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--bg-muted);
+      font-size: 0.9rem;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: var(--bg-soft);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr:hover {
+      background-color: #fcfcfc;
+    }
+
+    .note-cell {
+      max-width: 240px;
+      word-break: break-word;
+      color: var(--text-muted);
+    }
+
+    .date-cell {
+      white-space: nowrap;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .status-select {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-soft);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .status-select[data-holat="yangi"] {
+      border-color: #ed2024;
+      color: #ed2024;
+      background-color: #fff5f5;
+    }
+
+    .status-select[data-holat="jarayonda"] {
+      border-color: #d97706;
+      color: #b45309;
+      background-color: #fffbeb;
+    }
+
+    .status-select[data-holat="mijoz"] {
+      border-color: #16a34a;
+      color: #15803d;
+      background-color: #f0fdf4;
+    }
+
+    .status-select[data-holat="rad"] {
+      border-color: #9ca3af;
+      color: #4b5563;
+      background-color: #f3f4f6;
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .status-banner {
+      display: none;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background-color: #fff5f5;
+      border: 1px solid #f5c2c2;
+      color: var(--primary);
+      font-size: 0.9rem;
+    }
+
+    .status-banner.visible {
+      display: block;
+    }
+
+    @media (max-width: 1024px) {
+      .stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      body {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        padding: 16px 20px;
+      }
+
+      .logo {
+        margin-bottom: 12px;
+      }
+
+      .side-nav {
+        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      }
+
+      .main {
+        padding: 16px;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar" aria-label="Admin menyu">
+    <div>
+      <a href="/admin" class="logo">
+        <span class="logo-mark">B+</span>
+        <span>Balans <span class="logo-accent">Plus</span></span>
+      </a>
+
+      <ul class="side-nav" id="sideNav">
+        <li><button type="button" class="side-link active" data-filter="">Barcha arizalar</button></li>
+        <li><button type="button" class="side-link" data-filter="yangi">Yangi</button></li>
+        <li><button type="button" class="side-link" data-filter="jarayonda">Jarayonda</button></li>
+        <li><button type="button" class="side-link" data-filter="mijoz">Mijoz</button></li>
+        <li><button type="button" class="side-link" data-filter="rad">Rad</button></li>
+      </ul>
+    </div>
+
+    <div class="side-footer">
+      <div>Admin panel</div>
+      <a href="/">← Saytga qaytish</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1 class="topbar-title">Arizalar boshqaruvi</h1>
+      <div class="controls">
+        <input
+          type="search"
+          id="searchInput"
+          class="control-input"
+          placeholder="Qidirish: ism, telefon, xizmat..."
+          aria-label="Arizalarni qidirish"
+        />
+        <select id="holatFilter" class="control-select" aria-label="Holat bo'yicha filtr">
+          <option value="">Barcha holatlar</option>
+          <option value="yangi">Yangi</option>
+          <option value="jarayonda">Jarayonda</option>
+          <option value="mijoz">Mijoz</option>
+          <option value="rad">Rad</option>
+        </select>
+        <button type="button" id="exportCsvBtn" class="btn btn-primary">Excel'ga yuklash</button>
+      </div>
+    </header>
+
+    <div id="errorBanner" class="status-banner" role="alert"></div>
+
+    <section class="stats-grid" aria-label="Holatlar bo'yicha statistika">
+      <div class="stat-card">
+        <div class="stat-label">Jami</div>
+        <div class="stat-value" id="countJami">0</div>
+      </div>
+      <div class="stat-card accent">
+        <div class="stat-label">Yangi</div>
+        <div class="stat-value" id="countYangi">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Jarayonda</div>
+        <div class="stat-value" id="countJarayonda">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Mijoz</div>
+        <div class="stat-value" id="countMijoz">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Rad</div>
+        <div class="stat-value" id="countRad">0</div>
+      </div>
+    </section>
+
+    <section class="table-card" aria-label="Arizalar jadvali">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Ism</th>
+              <th>Telefon</th>
+              <th>Xizmat</th>
+              <th>Izoh</th>
+              <th>Sana</th>
+              <th>Holat</th>
+              <th>Amal</th>
+            </tr>
+          </thead>
+          <tbody id="arizalarBody"></tbody>
+        </table>
+      </div>
+      <div id="emptyState" class="empty-state" style="display: none;">
+        Hozircha mos arizalar topilmadi.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const searchInput = document.getElementById("searchInput");
+      const holatFilter = document.getElementById("holatFilter");
+      const exportCsvBtn = document.getElementById("exportCsvBtn");
+      const arizalarBody = document.getElementById("arizalarBody");
+      const emptyState = document.getElementById("emptyState");
+      const errorBanner = document.getElementById("errorBanner");
+      const sideButtons = document.querySelectorAll("#sideNav [data-filter]");
+
+      const countEls = {
+        jami: document.getElementById("countJami"),
+        yangi: document.getElementById("countYangi"),
+        jarayonda: document.getElementById("countJarayonda"),
+        mijoz: document.getElementById("countMijoz"),
+        rad: document.getElementById("countRad")
+      };
+
+      const HOLAT_OPTIONS = [
+        { value: "yangi", label: "Yangi" },
+        { value: "jarayonda", label: "Jarayonda" },
+        { value: "mijoz", label: "Mijoz" },
+        { value: "rad", label: "Rad" }
+      ];
+
+      let searchTimer = null;
+
+      function showError(msg) {
+        if (!msg) {
+          errorBanner.textContent = "";
+          errorBanner.classList.remove("visible");
+          return;
+        }
+        errorBanner.textContent = msg;
+        errorBanner.classList.add("visible");
+      }
+
+      function updateCounts(counts) {
+        if (!counts) return;
+        countEls.jami.textContent = String(counts.jami ?? 0);
+        countEls.yangi.textContent = String(counts.yangi ?? 0);
+        countEls.jarayonda.textContent = String(counts.jarayonda ?? 0);
+        countEls.mijoz.textContent = String(counts.mijoz ?? 0);
+        countEls.rad.textContent = String(counts.rad ?? 0);
+      }
+
+      function syncSideActive(holat) {
+        sideButtons.forEach(function (btn) {
+          const val = btn.getAttribute("data-filter") || "";
+          btn.classList.toggle("active", val === holat);
+        });
+      }
+
+      function buildCell(text, className) {
+        const td = document.createElement("td");
+        if (className) td.className = className;
+        td.textContent = text;
+        return td;
+      }
+
+      function renderRows(arizalar) {
+        arizalarBody.textContent = "";
+
+        if (!Array.isArray(arizalar) || arizalar.length === 0) {
+          emptyState.style.display = "block";
+          return;
+        }
+
+        emptyState.style.display = "none";
+
+        arizalar.forEach(function (item) {
+          const tr = document.createElement("tr");
+
+          tr.appendChild(buildCell("#" + String(item.id)));
+          tr.appendChild(buildCell(String(item.ism || "")));
+          tr.appendChild(buildCell(String(item.telefon || "")));
+          tr.appendChild(buildCell(String(item.xizmat || "")));
+          tr.appendChild(buildCell(item.izoh ? String(item.izoh) : "—", "note-cell"));
+          tr.appendChild(buildCell(String(item.yaratilgan || ""), "date-cell"));
+
+          const holatTd = document.createElement("td");
+          const select = document.createElement("select");
+          select.className = "status-select";
+          select.setAttribute("aria-label", "Holatni o'zgartirish");
+          select.setAttribute("data-holat", String(item.holat || "yangi"));
+
+          HOLAT_OPTIONS.forEach(function (opt) {
+            const optionEl = document.createElement("option");
+            optionEl.value = opt.value;
+            optionEl.textContent = opt.label;
+            if (opt.value === item.holat) {
+              optionEl.selected = true;
+            }
+            select.appendChild(optionEl);
+          });
+
+          select.addEventListener("change", async function () {
+            const newHolat = select.value;
+            const prevHolat = select.getAttribute("data-holat") || "yangi";
+            select.disabled = true;
+            showError("");
+
+            try {
+              const res = await fetch("/api/admin/arizalar/" + encodeURIComponent(item.id), {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ holat: newHolat })
+              });
+              const data = await res.json().catch(function () {
+                return { ok: false };
+              });
+              if (!res.ok || !data.ok) {
+                select.value = prevHolat;
+                showError(data.error || "Holatni yangilab bo‘lmadi.");
+                return;
+              }
+              select.setAttribute("data-holat", newHolat);
+              updateCounts(data.counts);
+              if (holatFilter.value && holatFilter.value !== newHolat) {
+                loadArizalar();
+              }
+            } catch {
+              select.value = prevHolat;
+              showError("Tarmoq xatoligi. Holat yangilanmadi.");
+            } finally {
+              select.disabled = false;
+            }
+          });
+
+          holatTd.appendChild(select);
+          tr.appendChild(holatTd);
+
+          const actionTd = document.createElement("td");
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger";
+          delBtn.textContent = "O‘chirish";
+
+          delBtn.addEventListener("click", async function () {
+            const confirmed = window.confirm(
+              "#" + item.id + " (" + String(item.ism || "") + ") arizasini rostdan ham o‘chirmoqchimisiz?"
+            );
+            if (!confirmed) return;
+
+            delBtn.disabled = true;
+            showError("");
+
+            try {
+              const res = await fetch("/api/admin/arizalar/" + encodeURIComponent(item.id), {
+                method: "DELETE"
+              });
+              const data = await res.json().catch(function () {
+                return { ok: false };
+              });
+              if (!res.ok || !data.ok) {
+                showError(data.error || "Arizani o‘chirib bo‘lmadi.");
+                delBtn.disabled = false;
+                return;
+              }
+              updateCounts(data.counts);
+              loadArizalar();
+            } catch {
+              showError("Tarmoq xatoligi. Ariza o‘chirilmadi.");
+              delBtn.disabled = false;
+            }
+          });
+
+          actionTd.appendChild(delBtn);
+          tr.appendChild(actionTd);
+
+          arizalarBody.appendChild(tr);
+        });
+      }
+
+      async function loadArizalar() {
+        showError("");
+        const params = new URLSearchParams();
+        const q = searchInput.value.trim();
+        const holat = holatFilter.value;
+        if (q) params.set("q", q);
+        if (holat) params.set("holat", holat);
+
+        try {
+          const res = await fetch("/api/admin/arizalar?" + params.toString());
+          const data = await res.json().catch(function () {
+            return { ok: false };
+          });
+          if (!res.ok || !data.ok) {
+            showError(data.error || "Ma’lumotlarni yuklashda xatolik.");
+            return;
+          }
+          updateCounts(data.counts);
+          renderRows(data.arizalar);
+        } catch {
+          showError("Server bilan bog‘lanib bo‘lmadi.");
+        }
+      }
+
+      searchInput.addEventListener("input", function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(loadArizalar, 220);
+      });
+
+      holatFilter.addEventListener("change", function () {
+        syncSideActive(holatFilter.value);
+        loadArizalar();
+      });
+
+      sideButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const val = btn.getAttribute("data-filter") || "";
+          holatFilter.value = val;
+          syncSideActive(val);
+          loadArizalar();
+        });
+      });
+
+      exportCsvBtn.addEventListener("click", function () {
+        const params = new URLSearchParams();
+        const q = searchInput.value.trim();
+        const holat = holatFilter.value;
+        if (q) params.set("q", q);
+        if (holat) params.set("holat", holat);
+        window.location.href = "/api/admin/csv?" + params.toString();
+      });
+
+      loadArizalar();
+    })();
+  </script>
+</body>
+</html>

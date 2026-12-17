@@ -44,7 +44,7 @@
       color: var(--text-main);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     a {
@@ -337,6 +337,7 @@
     /* Sections */
     .section {
       padding: 76px 0;
+      scroll-margin-top: 76px;
     }
 
     .section-soft {
@@ -609,6 +610,24 @@
       color: var(--text-secondary);
     }
 
+    .footer-nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      list-style: none;
+    }
+
+    .footer-nav a {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-main);
+      transition: color var(--transition);
+    }
+
+    .footer-nav a:hover {
+      color: var(--primary);
+    }
+
     /* Responsive */
     @media (max-width: 960px) {
       .hero-grid,
@@ -622,7 +641,7 @@
       }
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 700px) {
       .menu-toggle {
         display: inline-flex;
         align-items: center;
@@ -692,7 +711,7 @@
         <span>Balans <span class="logo-accent">Plus</span></span>
       </a>
 
-      <button class="menu-toggle" id="menuToggle" aria-label="Menyuni ochish" aria-expanded="false">
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menyuni ochish" aria-expanded="false" aria-controls="mainNav">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <line x1="3" y1="6" x2="21" y2="6"></line>
           <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -700,11 +719,11 @@
         </svg>
       </button>
 
-      <nav class="nav" id="mainNav">
+      <nav class="nav" id="mainNav" aria-label="Asosiy menyu">
         <ul class="nav-links">
           <li><a href="#xizmatlar">Xizmatlar</a></li>
           <li><a href="#nega-biz">Nega biz</a></li>
-          <li><a href="#ariza">Konsultatsiya</a></li>
+          <li><a href="#ariza">Ariza qoldirish</a></li>
         </ul>
         <a href="#ariza" class="btn btn-primary" data-scroll-ariza>Bepul konsultatsiya</a>
       </nav>
@@ -942,6 +961,12 @@
         <span class="logo-mark">B+</span>
         <span>Balans <span class="logo-accent">Plus</span></span>
       </a>
+      <nav aria-label="Pastki menyu">
+        <ul class="footer-nav">
+          <li><a href="#xizmatlar">Xizmatlar</a></li>
+          <li><a href="#ariza">Ariza</a></li>
+        </ul>
+      </nav>
       <p class="footer-note">Kichik biznes va YaTTlar uchun buxgalteriya xizmati. © <span id="currentYear"></span> Balans Plus.</p>
     </div>
   </footer>

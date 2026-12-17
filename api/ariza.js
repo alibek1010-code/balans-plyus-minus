@@ -1,3 +1,5 @@
+import { saveAriza } from "../db.js";
+
 const MAX_BODY_BYTES = 16 * 1024;
 const LIMITS = {
   nameMin: 2,
@@ -101,50 +103,58 @@ export default async function handler(req, res) {
     });
   }
 
+  let arizaId;
+  try {
+    arizaId = saveAriza({
+      ism: name,
+      telefon: phone,
+      xizmat: service,
+      izoh: note
+    });
+  } catch (err) {
+    console.error("Bazaga yozishda xatolik:", err);
+    return sendJson(res, 500, {
+      ok: false,
+      error: "Arizani bazaga saqlashda xatolik yuz berdi."
+    });
+  }
+
   const botToken = process.env.BOT_TOKEN;
   const chatId = process.env.CHAT_ID;
 
-  if (!botToken || !chatId) {
-    return sendJson(res, 500, {
-      ok: false,
-      error: "Server sozlamalarida BOT_TOKEN yoki CHAT_ID topilmadi."
-    });
-  }
+  if (botToken && chatId) {
+    const messageText = [
+      `Yangi ariza #${arizaId}`,
+      "",
+      `Ism: ${name}`,
+      `Telefon: ${phone}`,
+      `Xizmat: ${service}`,
+      `Izoh: ${note || "—"}`
+    ].join("\n");
 
-  const messageText = [
-    "Yangi ariza",
-    "",
-    `Ism: ${name}`,
-    `Telefon: ${phone}`,
-    `Xizmat: ${service}`,
-    `Izoh: ${note || "—"}`
-  ].join("\n");
-
-  try {
-    const tgRes = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: messageText
-      })
-    });
-
-    if (!tgRes.ok) {
-      return sendJson(res, 502, {
-        ok: false,
-        error: "Arizani Telegramga yuborib bo‘lmadi."
+    try {
+      const tgRes = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: messageText
+        })
       });
-    }
 
-    return sendJson(res, 200, {
-      ok: true,
-      message: "Arizangiz muvaffaqiyatli yuborildi."
-    });
-  } catch {
-    return sendJson(res, 502, {
-      ok: false,
-      error: "Telegram bilan bog‘lanishda xatolik yuz berdi."
-    });
+      if (!tgRes.ok) {
+        console.error(`Telegram xatoligi (${tgRes.status}): ariza #${arizaId} yuborilmadi.`);
+      }
+    } catch (err) {
+      console.error(`Telegram bilan bog'lanishda xatolik (ariza #${arizaId}):`, err);
+    }
+  } else {
+    console.warn(`BOT_TOKEN yoki CHAT_ID topilmadi. Ariza #${arizaId} faqat bazaga saqlandi.`);
   }
+
+  return sendJson(res, 200, {
+    ok: true,
+    id: arizaId,
+    message: "Arizangiz muvaffaqiyatli yuborildi."
+  });
 }
